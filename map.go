@@ -61,6 +61,17 @@ func ToStringMapStringE(i any) (map[string]string, error) {
 	return toStringMapE(i, ToString)
 }
 
+func shouldExpandMapValue(v any) bool {
+	// These types represent a single string even when backed by a slice or array.
+	switch v.(type) {
+	case []byte, fmt.Stringer, error:
+		return false
+	}
+
+	kind := reflect.ValueOf(v).Kind()
+	return kind == reflect.Slice || kind == reflect.Array
+}
+
 // ToStringMapStringSliceE casts any value to a map[string][]string type.
 func ToStringMapStringSliceE(i any) (map[string][]string, error) {
 	m := map[string][]string{}
@@ -79,13 +90,10 @@ func ToStringMapStringSliceE(i any) (map[string][]string, error) {
 		}
 	case map[string]any:
 		for k, val := range v {
-			switch vt := val.(type) {
-			case []any:
-				m[ToString(k)] = ToStringSlice(vt)
-			case []string:
-				m[ToString(k)] = vt
-			default:
-				m[ToString(k)] = []string{ToString(val)}
+			if shouldExpandMapValue(val) {
+				m[k] = ToStringSlice(val)
+			} else {
+				m[k] = []string{ToString(val)}
 			}
 		}
 		return m, nil

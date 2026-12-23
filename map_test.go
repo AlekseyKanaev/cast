@@ -165,6 +165,8 @@ func TestStringMapStringSlice(t *testing.T) {
 		k string
 	}
 
+	type Cities []string
+
 	testCases := []testCase{
 		{stringMapStringSlice, stringMapStringSlice, false},
 		{stringMapInterfaceSlice, stringMapStringSlice, false},
@@ -174,6 +176,9 @@ func TestStringMapStringSlice(t *testing.T) {
 		{stringMapString, stringMapStringSliceSingle, false},
 		{stringMapInterface, stringMapStringSliceSingle, false},
 		{stringMapInterface1, stringMapInterfaceResult1, false},
+		{map[string]any{"ports": []int{80, 443}}, map[string][]string{"ports": {"80", "443"}}, false},
+		{map[string]any{"ports": [2]int{80, 443}}, map[string][]string{"ports": {"80", "443"}}, false},
+		{map[string]any{"cities": Cities{"New York", "London"}}, map[string][]string{"cities": {"New York", "London"}}, false},
 		{interfaceMapStringSlice, stringMapStringSlice, false},
 		{interfaceMapInterfaceSlice, stringMapStringSlice, false},
 		{interfaceMapString, stringMapStringSingleSliceFieldsResult, false},
